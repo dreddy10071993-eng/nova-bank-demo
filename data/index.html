@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>NOVA BANK - Card Dispute Management System v2.3 (DEMO)</title>
+<style>
+  body { font-family: Tahoma, Verdana, sans-serif; font-size: 13px; background: #d4d0c8; margin: 0; }
+  .bar { background: #003366; color: #fff; padding: 6px 10px; font-weight: bold; }
+  .bar span { float: right; font-weight: normal; }
+  .win { background: #ece9d8; border: 2px outset #fff; width: 620px; margin: 30px auto; padding: 0 0 14px; }
+  .title { background: linear-gradient(#0a246a, #3a6ea5); color: #fff; padding: 4px 8px; font-weight: bold; }
+  .body { padding: 14px 18px; }
+  label { display: inline-block; width: 160px; margin: 6px 0; }
+  input, select, textarea { font-family: Tahoma; font-size: 13px; border: 2px inset #fff; padding: 2px; width: 280px; }
+  button { font-family: Tahoma; font-size: 13px; padding: 3px 16px; border: 2px outset #fff; background: #ece9d8; margin-top: 10px; cursor: pointer; }
+  .msg { color: #a00000; margin-top: 8px; }
+  .ok { background: #ffffe1; border: 1px solid #999; padding: 10px; margin-top: 10px; }
+  table { border-collapse: collapse; width: 100%; margin-top: 8px; background: #fff; }
+  th, td { border: 1px solid #999; padding: 3px 6px; text-align: left; font-size: 12px; }
+  th { background: #c0c0c0; }
+  .hidden { display: none; }
+  .note { font-size: 11px; color: #555; text-align: center; }
+</style>
+</head>
+<body>
+<div class="bar">NOVA BANK &mdash; Card Operations <span>DEMO SYSTEM &middot; FICTIONAL DATA ONLY</span></div>
+
+<!-- LOGIN SCREEN -->
+<div class="win" id="loginScreen">
+  <div class="title">Card Dispute Management System v2.3 - Login</div>
+  <div class="body">
+    <label for="username">User ID:</label><input id="username" type="text"><br>
+    <label for="password">Password:</label><input id="password" type="password"><br>
+    <button id="loginBtn" onclick="doLogin()">Login</button>
+    <div class="msg" id="loginMsg"></div>
+    <p class="note">Demo credentials: ops_user / demo123</p>
+  </div>
+</div>
+
+<!-- DISPUTE ENTRY SCREEN -->
+<div class="win hidden" id="disputeScreen">
+  <div class="title">New Card Dispute - Entry Form</div>
+  <div class="body">
+    <label for="txnId">Transaction ID:</label><input id="txnId" type="text"><br>
+    <label for="cardLast4">Card (last 4 digits):</label><input id="cardLast4" type="text" maxlength="4"><br>
+    <label for="amount">Disputed amount (INR):</label><input id="amount" type="text"><br>
+    <label for="reasonCode">Reason code:</label><input id="reasonCode" type="text" maxlength="3" style="width:60px;text-transform:uppercase">
+    <span style="font-size:11px">DUP=Duplicate, FRD=Fraud, AMT=Amount, NRC=Not received</span><br>
+    <label for="decision">Agent decision:</label><input id="decision" type="text"><br>
+    <label for="remarks">Remarks:</label><textarea id="remarks" rows="3"></textarea><br>
+    <button id="submitBtn" onclick="submitDispute()">Submit Dispute</button>
+    <button id="logoutBtn" onclick="logout()">Logout</button>
+    <div class="msg" id="formMsg"></div>
+    <div class="ok hidden" id="resultBox">
+      Dispute registered successfully. Reference No: <b id="refNo"></b>
+    </div>
+    <h4>Disputes filed this session</h4>
+    <table><thead><tr><th>Ref No</th><th>Txn ID</th><th>Card</th><th>Amount</th><th>Reason</th><th>Time</th></tr></thead>
+      <tbody id="logBody"></tbody></table>
+  </div>
+</div>
+
+<script>
+  var log = [];
+  try { log = JSON.parse(localStorage.getItem('novaDisputes') || '[]'); } catch (e) { log = []; }
+
+  function doLogin() {
+    var u = document.getElementById('username').value.trim();
+    var p = document.getElementById('password').value;
+    if (u === 'ops_user' && p === 'demo123') {
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('disputeScreen').classList.remove('hidden');
+      renderLog();
+    } else {
+      document.getElementById('loginMsg').textContent = 'Invalid User ID or Password.';
+    }
+  }
+
+  function submitDispute() {
+    var t = document.getElementById('txnId').value.trim();
+    var c = document.getElementById('cardLast4').value.trim();
+    var a = document.getElementById('amount').value.trim();
+    var r = document.getElementById('reasonCode').value.trim().toUpperCase();
+    var msg = document.getElementById('formMsg');
+    msg.textContent = '';
+    if (!t || !/^\d{4}$/.test(c) || !a || isNaN(Number(a)) || ['DUP','FRD','AMT','NRC'].indexOf(r) < 0) {
+      msg.textContent = 'Error 0x17: All fields required. Card must be 4 digits, amount numeric, reason code DUP/FRD/AMT/NRC.';
+      return;
+    }
+    var ref = 'DSP-2026-' + String(Math.floor(100000 + Math.random() * 900000));
+    document.getElementById('refNo').textContent = ref;
+    document.getElementById('resultBox').classList.remove('hidden');
+    log.unshift({ ref: ref, t: t, c: c, a: a, r: r, time: new Date().toLocaleString('en-IN') });
+    try { localStorage.setItem('novaDisputes', JSON.stringify(log)); } catch (e) {}
+    renderLog();
+  }
+
+  function renderLog() {
+    var body = document.getElementById('logBody');
+    body.innerHTML = '';
+    log.forEach(function (x) {
+      var tr = document.createElement('tr');
+      [x.ref, x.t, 'XXXX-' + x.c, x.a, x.r, x.time].forEach(function (v) {
+        var td = document.createElement('td'); td.textContent = v; tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
+  }
+
+  function logout() { location.reload(); }
+</script>
+</body>
+</html>
