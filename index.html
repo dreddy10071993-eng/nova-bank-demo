@@ -44,14 +44,8 @@
     <label for="txnId">Transaction ID:</label><input id="txnId" type="text"><br>
     <label for="cardLast4">Card (last 4 digits):</label><input id="cardLast4" type="text" maxlength="4"><br>
     <label for="amount">Disputed amount (INR):</label><input id="amount" type="text"><br>
-    <label for="reasonCode">Reason code:</label>
-    <select id="reasonCode">
-      <option value="">-- Select --</option>
-      <option value="DUP">DUP - Duplicate processing</option>
-      <option value="FRD">FRD - Fraud / not recognised</option>
-      <option value="AMT">AMT - Incorrect amount</option>
-      <option value="NRC">NRC - Goods not received</option>
-    </select><br>
+    <label for="reasonCode">Reason code:</label><input id="reasonCode" type="text" maxlength="3" style="width:60px;text-transform:uppercase">
+    <span style="font-size:11px">DUP=Duplicate, FRD=Fraud, AMT=Amount, NRC=Not received</span><br>
     <label for="decision">Agent decision:</label><input id="decision" type="text"><br>
     <label for="remarks">Remarks:</label><textarea id="remarks" rows="3"></textarea><br>
     <button id="submitBtn" onclick="submitDispute()">Submit Dispute</button>
@@ -86,11 +80,11 @@
     var t = document.getElementById('txnId').value.trim();
     var c = document.getElementById('cardLast4').value.trim();
     var a = document.getElementById('amount').value.trim();
-    var r = document.getElementById('reasonCode').value;
+    var r = document.getElementById('reasonCode').value.trim().toUpperCase();
     var msg = document.getElementById('formMsg');
     msg.textContent = '';
-    if (!t || !/^\d{4}$/.test(c) || !a || isNaN(Number(a)) || !r) {
-      msg.textContent = 'Error 0x17: All fields required. Card must be 4 digits, amount numeric.';
+    if (!t || !/^\d{4}$/.test(c) || !a || isNaN(Number(a)) || ['DUP','FRD','AMT','NRC'].indexOf(r) < 0) {
+      msg.textContent = 'Error 0x17: All fields required. Card must be 4 digits, amount numeric, reason code DUP/FRD/AMT/NRC.';
       return;
     }
     var ref = 'DSP-2026-' + String(Math.floor(100000 + Math.random() * 900000));
